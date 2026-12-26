@@ -217,6 +217,9 @@ rather than at each call site:
    is dropped before it reaches a query.
 3. **It is bounded.** One attempt, an 8-second `AbortSignal.timeout`, no retry
    loop. A slow model degrades a feature; it never hangs a page.
+4. **It is rate limited.** 20 model calls an hour per visitor address and 200 a day in total;
+   over that the deterministic path answers. Counters live in process memory, so this guards
+   against abuse and is not an exact quota.
 
 ### Model choice, measured
 
@@ -395,7 +398,7 @@ In the order I would actually do it:
 3. **Optimistic updates** on the moderation and status controls — every action currently waits for a round trip.
 4. **A policy-based permission layer.** The guards are explicit and readable, but they are `if` statements; at ten more roles-and-resources combinations they want to be data.
 5. **Multiple mandates per buyer**, and saved searches with alerts — the natural next thing a real buyer asks for.
-6. **Rate limiting on the AI endpoints.** They are behind a session guard and bounded per call, but nothing stops a signed-in user calling them in a loop.
+6. **A shared store for the AI rate limit.** The counters live in process memory, so each serverless instance counts on its own.
 
 ---
 

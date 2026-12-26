@@ -1,12 +1,15 @@
 import "server-only";
 
 import { GoogleGenAI } from "@google/genai";
+import { headers } from "next/headers";
 import { z } from "zod";
+
+import { createRateLimiter } from "@/lib/rate-limit";
 
 /**
  * The single door to the language model.
  *
- * Three rules hold for every AI feature in this app, and they are enforced here
+ * Four rules hold for every AI feature in this app, and they are enforced here
  * rather than at each call site:
  *
  *   1. **The key is optional.** `isAiEnabled()` is false without one and every
@@ -18,6 +21,8 @@ import { z } from "zod";
  *      it can reach a query.
  *   3. **It is bounded.** One attempt, a hard timeout, no retry loop. A slow or
  *      unhappy model degrades the feature; it must never hang the page.
+ *   4. **It is rate limited per visitor.** Over the limit the caller falls back to
+ *      its deterministic path, exactly as it does when the model is down.
  */
 
 /**
@@ -40,6 +45,13 @@ import { z } from "zod";
  */
 const MODEL = "gemini-3.1-flash-lite";
 const TIMEOUT_MS = 8_000;
+
+const allowCall = createRateLimiter({ perHour: 20, perDay: 200 });
+
+async function visitorAddress(): Promise<string> {
+  // Vercel sets x-real-ip itself, so a visitor cannot forge it.
+  return (await headers()).get("x-real-ip") ?? "unknown";
+}
 
 // Ключі Gemini у порядку ланцюжка фолбеку: основний, далі з ключі2.txt в останню
 // чергу. Якщо на одному мертвий ключ або вичерпана квота (API повертає помилку) —
@@ -69,7 +81,7 @@ function getClients(): GoogleGenAI[] {
 
 export type AiOutcome<T> =
   | { ok: true; data: T }
-  | { ok: false; reason: "disabled" | "timeout" | "invalid" | "error" };
+  | { ok: false; reason: "disabled" | "limited" | "timeout" | "invalid" | "error" };
 
 /**
  * Ask the model for a value matching `schema`, or fail in a way the caller can
@@ -86,6 +98,7 @@ export async function generateStructured<S extends z.ZodType>({
 }): Promise<AiOutcome<z.infer<S>>> {
   const ais = getClients();
   if (ais.length === 0) return { ok: false, reason: "disabled" };
+  if (!allowCall(await visitorAddress())) return { ok: false, reason: "limited" };
 
   // Пробуємо ключі по черзі. Успіх одразу повертаємо; на "error" (мертвий ключ /
   // квота) переходимо до наступного; "timeout"/"invalid" наступний ключ не
