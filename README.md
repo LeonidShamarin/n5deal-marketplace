@@ -208,7 +208,7 @@ you to guess.
 | Listing review          | [`listing-review.ts`](src/lib/listing-review.ts) finds checkable contradictions                                      | Up to three suggestions, always hints, never a veto on publishing |
 | Buyer ↔ asset matching  | [`matching.ts`](src/lib/matching.ts) scores five weighted factors                                                    | Turns the factors into a sentence                                 |
 
-Three rules are enforced in [`src/server/ai/gemini.ts`](src/server/ai/gemini.ts)
+Four rules are enforced in [`src/server/ai/gemini.ts`](src/server/ai/gemini.ts)
 rather than at each call site:
 
 1. **The key is optional.** No key, no crash — a deterministic path runs instead.
