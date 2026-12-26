@@ -272,7 +272,7 @@ Each of these was walked in the browser, not reasoned about:
 
 ## Testing
 
-`npm test` — **65 unit tests**, no database required, ~1.4s.
+`npm test` — **67 unit tests**, no database required, ~1.4s.
 `npm run test:e2e` — **7 end-to-end scenarios** in Playwright, ~1.6 minutes.
 
 They cover the pure functions where being wrong is expensive and invisible: money
