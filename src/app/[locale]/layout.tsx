@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   // no host to resolve against and the preview ends up with no image.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "N5Deal — M&A Deals Platform",
+    default: "N5Deal: M&A Deals Platform",
     template: "%s · N5Deal",
   },
   description: DESCRIPTION,
@@ -35,20 +35,20 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "N5Deal",
     url: "/",
-    title: "N5Deal — M&A Deals Platform",
+    title: "N5Deal: M&A Deals Platform",
     description: DESCRIPTION,
     images: [
       {
         url: "/og-card.png",
         width: 1200,
         height: 630,
-        alt: "N5Deal — M&A Deals Platform",
+        alt: "N5Deal: M&A Deals Platform",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "N5Deal — M&A Deals Platform",
+    title: "N5Deal: M&A Deals Platform",
     description: DESCRIPTION,
     images: ["/og-card.png"],
   },
@@ -87,7 +87,7 @@ export default async function LocaleLayout({
             <main className="flex-1">{children}</main>
             <footer className="border-line border-t py-6">
               <div className="text-faint mx-auto max-w-[1200px] px-4 text-[13px]">
-                N5Deal marketplace prototype — built as a technical assignment. Data is
+                N5Deal marketplace prototype, built as a technical assignment. Data is
                 fictional.
               </div>
             </footer>
